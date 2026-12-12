@@ -77,15 +77,22 @@ const WP=[{n:'Glock',rv:60,k:'p',d:18,h:2.5,cd:.17,mag:20,sp:.02,bi:.015,bm:.06,
 {n:'Pompalı',rv:32,k:'g',d:9,h:1.8,cd:.9,mag:8,sp:0,bi:0,bm:0,pel:8,ps:.2,rg:260,lim:220,rl:2.8,l:34,c:'#4a3524',ms:104,fd:220,fm:.3},
 {n:'Skorpion',rv:100,k:'a',d:5,h:2.2,cd:.05,mag:25,sp:.06,bi:.03,bm:.35,rg:350,rl:1.6,l:16,c:'#2b2f33',ms:120,fd:500,fm:.45}];
 let pw=3,hsUntil=0,slots=[],bt=0,shopCat=0;const PR=[0,700,2700,3100,4750,1250,0,1200,500],PV=650,PH=350,AR_MAX=100,HL_MAX=60,KN=6,PIS=[0,1,8],PRI=[2,3,4,5,7];
-const NET={m:0,host:0,c:0,pl:[],id:null,inp:null,t:0,ti:0,sk:-1};let WS=null;
+const ACC={u:null,msg:'',lu:'',t:0};let AST={};try{AST=JSON.parse(localStorage.getItem('kca')||'{}')}catch(_){}
+function acctSave(){if(!ACC.u&&!(AST.u&&AST.k))return;if(ACC.u&&WS&&WS.readyState===1){clearTimeout(ACC.t);ACC.t=setTimeout(()=>netSend({t:'save',d:{cr:MS.cr,ow:MS.ow,cc:MS.cc,oc:MS.oc,df:MS.df}}),1200)}else{AST.dirty=1;try{localStorage.setItem('kca',JSON.stringify(AST))}catch(_){}}}
+function acctRes(j){if(j.err){ACC.msg=j.err;if(j.out){AST={};ACC.u=null;try{localStorage.removeItem('kca')}catch(_){}}if(scr==='acct'||scr==='main')mmRender();return}
+ ACC.u=j.u;ACC.msg='';AST.u=j.u;AST.k=j.k;
+ if(j.tok&&AST.dirty){AST.dirty=0;netSend({t:'save',d:{cr:MS.cr,ow:MS.ow,cc:MS.cc,oc:MS.oc,df:MS.df}})}
+ else{const d=j.d||{};MS.cr=d.cr|0;MS.ow=d.ow&&d.ow.length?d.ow:['c0','o0'];MS.cc=d.cc||MS.cc;MS.oc=d.oc||MS.oc;if(d.df&&d.df in DF)MS.df=d.df;bs.d=MS.df;MS.nm=j.u;AST.dirty=0;try{localStorage.setItem('kcm',JSON.stringify(MS))}catch(_){}pres()}
+ try{localStorage.setItem('kca',JSON.stringify(AST))}catch(_){}if(scr==='acct'||scr==='main')mmRender()}
+let LOPT={};const NET={bots:1,m:0,host:0,c:0,pl:[],id:null,inp:null,t:0,ti:0,sk:-1};let WS=null;
 function netSend(o){if(WS&&WS.readyState===1)WS.send(JSON.stringify(o))}
 const nj=o=>JSON.stringify(o,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v);
 const SN=(e,full)=>{const o={};for(const k in e){const v=e[k];if(v===null||typeof v!=='object')o[k]=v;else if(full&&Array.isArray(v))o[k]=v}return o};
-function netGo(j){NET.m=1;NET.host=j.host===NET.id?1:0;NET.c=NET.host?0:1;NET.pl=j.pl;NET.inp=null;NET.t=0;myTm=(j.pl.find(p=>p.id===NET.id)||{tm:0}).tm;inSrv=0;myRd=0;mm.style.display='none';tryFS();GM=j.h?MODES.h:MODES.r;D=DF[bs.d];P=null;ents=[];bl=[];
+function netGo(j){sc=[0,0];NET.bots=j.b?1:0;NET.m=1;NET.host=j.host===NET.id?1:0;NET.c=NET.host?0:1;NET.pl=j.pl;NET.inp=null;NET.t=0;myTm=(j.pl.find(p=>p.id===NET.id)||{tm:0}).tm;inSrv=0;myRd=0;mm.style.display='none';tryFS();GM=j.h?MODES.h:MODES.r;D=DF[bs.d];P=null;ents=[];bl=[];
  if(NET.host)newGame(myTm);else st='buy'}
 function netEnd(){if(NET.m){netSend({t:'x'});NET.m=0;NET.host=0;NET.c=0}}
 function netQuit(m){const was=NET.m;NET.m=0;NET.host=0;NET.c=0;netSend({t:'x'});if(was){st='menu';P=null;ents=[];bl=[];hint(m);mmShow()}}
-function netLeft(f){NET.pl=NET.pl.filter(p=>p.id!==f);for(const e of ents)if(e.rem===f){e.rem=null;e.bot=true}}
+function netLeft(f){NET.pl=NET.pl.filter(p=>p.id!==f);for(const e of ents)if(e.rem===f){e.rem=null;if(NET.bots)e.bot=true;else{e.dead=1;e.hp=0}}}
 function netTick(dt){NET.t+=dt;if(NET.t<.075||!WS||WS.readyState!==1)return;NET.t=0;
  const cs=nj({st,bt,tmr,sc,rt,msg,bomb,sAl,gr,smk,fx,drops,corpses,es:ents.map(e=>SN(e)),bl:bl.map(q=>({x:q.x,y:q.y,ux:q.ux,uy:q.uy,vx:q.vx,vy:q.vy,o:q.o,p:q.p}))});
  ents.forEach((e,i)=>{if(e.rem)WS.send('{"t":"m","to":'+JSON.stringify(e.rem)+',"d":{"k":"s","c":'+cs+',"i":'+i+',"me":'+nj(SN(e,1))+'}}')})}
@@ -95,11 +102,11 @@ function netMsg(j){const d=j.d;if(!d)return;
  else if(NET.c&&d.k==='s')netApply(d)}
 function netAct(e,j){if(j.a==='sw'){sw(e,+j.n);return}if(j.a==='rl'){reload(e);return}if(j.a==='tg'){throwG(e,j.n==='f'?'f':'s');return}
  const sp=P,spw=pw;P=e;try{if(j.a==='buy'){const n=+j.n;if(Number.isInteger(n)&&n>=0&&n<WP.length)buy(n)}else if(j.a==='A')buyA(j.n==='v'?'v':'h');else if(j.a==='G')buyG(j.n==='f'?'f':'s')}finally{P=sp;pw=spw}renderShop()}
-function netApply(d){const c=d.c,oa=P?P.a:null,old=ents,pst=st;Object.assign(c.es[d.i],d.me);
+function netApply(d){const c=d.c,oa=P?P.a:null,old=ents,pst=st,ps=[sc[0],sc[1]];Object.assign(c.es[d.i],d.me);
  st=c.st;bt=c.bt;tmr=c.tmr;sc=c.sc;rt=c.rt;msg=c.msg;bomb=c.bomb;sAl=c.sAl;gr=c.gr;smk=c.smk;fx=c.fx;drops=c.drops;corpses=c.corpses;bl=c.bl;
  const sm=st!=='buy'&&pst!=='buy'&&old.length===c.es.length;ents=c.es;
  ents.forEach((e,i)=>{e.own=e.own||[];e.am=e.am||[];e.rv=e.rv||[];const o=old[i];if(sm&&o&&o.t===e.t&&!o.dead){e.tx=e.x;e.ty=e.y;e.x=o.x;e.y=o.y}});
- P=ents[d.i];if(oa!==null)P.a=oa;
+ P=ents[d.i];if(oa!==null)P.a=oa;if(sc[0]>ps[0]||sc[1]>ps[1]){MS.cr+=P.t===(sc[0]>ps[0]?0:1)?30:10;svM()}
  if(st!==pst||(st==='buy'&&NET.sk!==P.mo)){NET.sk=P.mo;renderShop()}}
 function clientTick(dt){
  const k=Math.min(1,dt*16);for(const e of ents){if(e.tx!==undefined){e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k}e.rc=Math.max(0,(e.rc||0)-dt);e.stb=Math.max(0,(e.stb||0)-dt);e.blind=Math.max(0,(e.blind||0)-dt)}
@@ -134,7 +141,7 @@ function renderShop(){const el=document.getElementById('shop');if(st!=='buy'){el
  el.innerHTML='<div><b>MARKET</b> &nbsp; $'+P.mo+'</div><div>'+CATS.map((c,i)=>'<button data-c="'+i+'"'+(i===shopCat?' class="on"':'')+'>'+c[0]+'</button>').join('')+'</div><div>'+it.map((x,i)=>{const f=itemInfo(x);return'<button data-n="'+x+'"'+(f.own||P.mo<f.pr?' disabled':'')+'><span class="hk">['+(i+1)+'] </span>'+f.lab+' $'+f.pr+(f.own?' ✓':'')+'<span class="st">'+f.st+'</span></button>'}).join('')+'</div><div><button data-n="r"><span class="hk">[Enter] </span>Hazırım</button></div><small class="hk">A / D: kategori · 1-4: satın al</small>'}
 function newRound(){ents=[];bl=[];gr=[];smk=[];fx=[];drops=[];corpses=[];sAl={s:-1,u:0};bomb={on:0};rt=GM.rt;ts=rnd()<.5?0:1;
  for(let t=0;t<2;t++){const bx=(t?628:610)*S,by=(t?1140:85)*S;let k=0;
-  for(let i=0;i<5;i++){const hu=NET.m?NET.pl.filter(p=>p.tm===t)[i]:null,pl=NET.m?!!(hu&&hu.id===NET.id):(t===pt&&i===0),e=mk(bx-120+i*60,by,!(pl||hu),t),sl=slots[t][i];if(hu&&!pl){e.rem=hu.id;e.nm=hu.n}e.sl=sl;e.own=sl.own.slice();e.mo=sl.mon;e.wp=sl.wp;e.ar=sl.ar||0;e.hel=sl.hel||0;e.fl=sl.fl||0;e.sm=sl.sm||0;e.ammo=WP[e.wp].mag;
+  for(let i=0;i<5;i++){const hu=NET.m?NET.pl.filter(p=>p.tm===t)[i]:null;if(NET.m&&!NET.bots&&!hu)continue;const pl=NET.m?!!(hu&&hu.id===NET.id):(t===pt&&i===0),e=mk(bx-120+i*60,by,!(pl||hu),t),sl=slots[t][i];if(hu&&!pl){e.rem=hu.id;e.nm=hu.n}e.sl=sl;e.own=sl.own.slice();e.mo=sl.mon;e.wp=sl.wp;e.ar=sl.ar||0;e.hel=sl.hel||0;e.fl=sl.fl||0;e.sm=sl.sm||0;e.ammo=WP[e.wp].mag;
    if(pl)P=e;else if(!hu){e.pl=t&&!k?1:0;e.gs=k%2;e.anc=k<2;k++}ents.push(e)}}
  ents.forEach(e=>{if(e.bot)botBuy(e)});st='buy';bt=GM.bt;renderShop()}
 function res(w,m){if(st!=='play')return;sc[w]++;MS.cr+=P.t===w?30:10;svM();st='next';tmr=3.5;
@@ -400,32 +407,33 @@ setInterval(()=>{if(document.pointerLockElement&&(st!=='play'||setOpen))document
 const DF={Kolay:{react:.55,turn:2.8,sp:.16,cdm:2.4,dmg:.5},Normal:{react:.3,turn:4.5,sp:.08,cdm:1.7,dmg:.75},Zor:{react:.2,turn:6,sp:.05,cdm:1.35,dmg:.9},Uzman:{react:.12,turn:8,sp:.03,cdm:1.1,dmg:1}};
 const MODES={r:{win:13,rt:100,bt:10,mon:800},h:{win:7,rt:75,bt:6,mon:2400}};let GM=MODES.r,D=DF.Normal,MS={nm:'Oyuncu'+(100+rnd()*900|0),cr:0,ow:['c0','o0'],cc:'#ff4d4d',oc:'#ffffff',df:'Normal',su:''};
 try{Object.assign(MS,JSON.parse(localStorage.getItem('kcm')||'{}'))}catch(_){}
-const svM=()=>{try{localStorage.setItem('kcm',JSON.stringify(MS))}catch(_){}},esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svM=()=>{try{localStorage.setItem('kcm',JSON.stringify(MS))}catch(_){}acctSave()},esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MK=[['c0','Nişangah: Kırmızı','#ff4d4d',0,'cc'],['c1','Nişangah: Yeşil','#4dff7a',150,'cc'],['c2','Nişangah: Camgöbeği','#4de8ff',150,'cc'],['c3','Nişangah: Sarı','#ffe14d',250,'cc'],['o0','Halka: Beyaz','#ffffff',0,'oc'],['o1','Halka: Altın','#ffd54a',300,'oc'],['o2','Halka: Mor','#c07bff',300,'oc']];
 const SRV=['Dust 2 · Rekabetçi #1','Dust 2 · Rekabetçi #2','Dust 2 · Hızlı #3','Dust 2 · Hızlı #4'];
 let wsS='',wsT=0,scr='main',inSrv=0,myTm=0,myRd=0,room=null,PEERS=[],bs={d:MS.df in DF?MS.df:'Normal',s:1};
 const mm=document.getElementById('mm'),pres=()=>{if(room)room.presence({n:String(MS.nm).slice(0,14),s:inSrv,tm:myTm,rd:myRd}).catch(()=>{})},lob=i=>PEERS.filter(p=>p.presence&&p.presence.s===i);
 function mmShow(){scr='main';inSrv=0;myRd=0;pres();mmRender();mm.style.display='flex'}
 function mmRender(){const h=[],B=(a,l,c)=>'<button data-a="'+a+'"'+(c?' class="on"':'')+'>'+l+'</button>',back=B('go:main','← Geri');
- if(scr==='main')h.push('<h1>KUŞBAKIŞI CS</h1><span class="sub">Dust 2 · 5v5</span><input id="nk" maxlength="14" value="'+esc(MS.nm)+'"><span class="cr">Kredi: '+MS.cr+'</span>',B('go:bot','BOT MAÇI'),B('go:online','OYUN ARA (ONLİNE)'),B('go:market','MARKET'),B('set','AYARLAR'));
+ if(scr==='main')h.push('<h1>KUŞBAKIŞI CS</h1><span class="sub">Dust 2 · 5v5</span><input id="nk" maxlength="14" value="'+esc(MS.nm)+'"><span class="cr">Kredi: '+MS.cr+'</span>',B('go:bot','BOT MAÇI'),B('go:online','OYUN ARA (ONLİNE)'),B('go:market','MARKET'),B('go:acct',ACC.u?'HESAP: '+esc(ACC.u):'HESAP / GİRİŞ'),B('set','AYARLAR'));
  else if(scr==='bot')h.push('<h2>BOT MAÇI</h2><span class="sub">Zorluk</span><div class="rw">'+Object.keys(DF).map(k=>B('df:'+k,k,bs.d===k)).join('')+'</div><span class="sub">Mod</span><div class="rw">'+B('gm:r','Rekabetçi (13 tur)',(bs.m||'r')==='r')+B('gm:h','Hızlı (7 tur)',bs.m==='h')+'</div><span class="sub">Taraf</span><div class="rw">'+B('sd:0','CT (siteleri koru)',bs.s===0)+B('sd:1','T (bombayı kur)',bs.s===1)+'</div>',B('start','MAÇA BAŞLA'),back);
+ else if(scr==='acct')h.push('<h2>HESAP</h2>',...(ACC.u?['<span class="cr">Giriş yapıldı: <b>'+esc(ACC.u)+'</b> · Kredi: '+MS.cr+'</span>','<small>Kredi ve market alımların hesabına otomatik kaydedilir.</small>',B('alo','Çıkış yap')]:!room?['<small>Hesap için önce sunucuya bağlan.</small><input id="su" placeholder="wss://sunucu-adresin" value="'+esc(MS.su)+'">',B('wsc','Sunucuya bağlan'),'<small>'+esc(wsS)+'</small>']:['<input id="au" maxlength="14" placeholder="Kullanıcı adı" autocomplete="username" value="'+esc(ACC.lu)+'"><input id="ap" type="password" maxlength="64" placeholder="Şifre (en az 6)" autocomplete="current-password">',B('alg','Giriş yap'),B('arg','Kayıt ol (bu cihazdaki kredi hesaba geçer)'),'<small>Giriş yapınca bu cihazdaki kredi, hesabındakiyle değişir.</small><small>'+esc(ACC.msg)+'</small>']),back);
  else if(scr==='market')h.push('<h2>MARKET</h2><span class="cr">Kredi: '+MK.length+' ürün · '+MS.cr+' kredi · maç kazandıkça kredi kazanırsın</span>',...MK.map(x=>{const o=MS.ow.includes(x[0]),on=MS[x[4]]===x[2];return'<div class="row"><span style="color:'+x[2]+'">● '+x[1]+'</span>'+B('mk:'+x[0],on?'Kullanılıyor':o?'Kullan':x[3]+' kredi',on)+'</div>'}),back);
  else if(scr==='online')h.push('<h2>OYUN ARA</h2>',...SRV.map((n,i)=>'<div class="row"><span>'+n+'</span><span>'+lob(i+1).length+'/10</span>'+(room?B('join:'+(i+1),'KATIL'):'')+'</div>'),room?'<small>Bağlısın. Sunucudaki herkes burada görünür.</small>':'<small>Herkese açık lobi için lobi sunucusunun adresini gir (wss://...).</small><input id="su" placeholder="wss://sunucu-adresin" value="'+esc(MS.su)+'">'+B('wsc','Sunucuya bağlan')+'<small>'+esc(wsS)+'</small>',back);
- else{const L=lob(inSrv).slice().sort((a,b)=>a.peer<b.peer?-1:1),col=t=>{const m=L.filter(p=>p.presence.tm===t);return'<div class="col"><b>'+(t?'T':'CT')+' ('+m.length+'/5)</b>'+m.map(p=>'<div class="pl">'+(p===L[0]?'👑 ':'')+esc(p.presence.n||'?')+(p.isMe?' (sen)':'')+(p.presence.rd?' ✓':'')+'</div>').join('')+'</div>'};
-  h.push('<h2>'+SRV[inSrv-1]+'</h2><div class="cols">'+col(0)+col(1)+'</div>',B('team','Takım değiştir'),B('rdy',myRd?'Hazır değilim':'Hazırım',myRd),B('lstart','Tek başıma botlarla başlat ('+bs.d+')'),B('leave','Lobiden ayrıl'),'<small>Lobideki herkes hazır olunca (en az 2 kişi) maç otomatik başlar. Takım 5 kişiden az olabilir, boş yerleri botlar doldurur. Takım başına en fazla 5 kişi.</small>')}
+ else{const L=lob(inSrv).slice().sort((a,b)=>parseInt(a.peer.slice(1))-parseInt(b.peer.slice(1))),col=t=>{const m=L.filter(p=>p.presence.tm===t);return'<div class="col"><b>'+(t?'T':'CT')+' ('+m.length+'/5)</b>'+m.map(p=>'<div class="pl">'+(p===L[0]?'👑 ':'')+esc(p.presence.n||'?')+(p.isMe?' (sen)':'')+(p.presence.rd?' ✓':'')+'</div>').join('')+'</div>'};
+  h.push('<h2>'+SRV[inSrv-1]+'</h2><div class="cols">'+col(0)+col(1)+'</div>',B('team','Takım değiştir'),B('rdy',myRd?'Hazır değilim':'Hazırım',myRd),(L[0]&&L[0].isMe?B('bots','Botlar: '+(LOPT[inSrv]===0?'KAPALI':'AÇIK'),LOPT[inSrv]!==0):'<div>Botlar: <b>'+(LOPT[inSrv]===0?'KAPALI':'AÇIK')+'</b> (👑 lider değiştirir)</div>'),B('lstart','Tek başıma botlarla başlat ('+bs.d+')'),B('leave','Lobiden ayrıl'),'<small>Lobideki herkes hazır olunca (en az 2 kişi) maç otomatik başlar. Takım 5 kişiden az olabilir, boş yerleri botlar doldurur (botlar kapalıysa iki takımda da en az 1 kişi olmalı). Takım başına en fazla 5 kişi.</small>')}
  mm.innerHTML='<div class="pn">'+h.join('')+'</div>'}
 mm.addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;e.preventDefault();const[a,v]=b.dataset.a.split(':');
  if(a==='go'){scr=v;mmRender()}else if(a==='set')togSet();else if(a==='df'){bs.d=v;MS.df=v;svM();mmRender()}else if(a==='gm'){bs.m=v;mmRender()}else if(a==='sd'){bs.s=+v;mmRender()}
  else if(a==='start'||a==='lstart'){tryFS();GM=a==='lstart'?(inSrv>2?MODES.h:MODES.r):MODES[bs.m||'r'];D=DF[bs.d];mm.style.display='none';if(a==='lstart'){inSrv=0;myRd=0;pres()}newGame(a==='lstart'?myTm:bs.s)}
  else if(a==='join'){const n=+v,c=lob(n);inSrv=n;myTm=c.filter(p=>p.presence.tm===1).length<c.filter(p=>p.presence.tm===0).length?1:0;myRd=0;pres();scr='lobby';mmRender()}
- else if(a==='leave'){inSrv=0;myRd=0;pres();scr='online';mmRender()}else if(a==='team'){myTm^=1;pres();mmRender()}else if(a==='rdy'){myRd^=1;pres();mmRender()}
+ else if(a==='leave'){inSrv=0;myRd=0;pres();scr='online';mmRender()}else if(a==='alg'||a==='arg'){const u=(document.getElementById('au')||{}).value||'',p=(document.getElementById('ap')||{}).value||'';ACC.lu=u;ACC.msg='Bekleniyor...';netSend(a==='alg'?{t:'login',u,p}:{t:'reg',u,p,d:{cr:MS.cr,ow:MS.ow,cc:MS.cc,oc:MS.oc,df:MS.df}})}else if(a==='alo'){netSend({t:'out',k:AST.k});ACC.u=null;AST={};try{localStorage.removeItem('kca')}catch(_){}mmRender()}else if(a==='bots'){netSend({t:'o',s:inSrv,b:LOPT[inSrv]===0?1:0})}else if(a==='team'){myTm^=1;pres();mmRender()}else if(a==='rdy'){myRd^=1;pres();mmRender()}
  else if(a==='wsc'){const u=(document.getElementById('su')||{}).value||'';if(/^wss?:\/\/[^\s]+$/.test(u.trim())){MS.su=u.trim();svM();clearTimeout(wsT);wsS='Bağlanıyor...';wsConnect(MS.su)}else wsS='Adres wss:// ile başlamalı';mmRender()}
  else if(a==='mk'){const it=MK.find(x=>x[0]===v);if(!it)return;if(!MS.ow.includes(v)){if(MS.cr<it[3])return;MS.cr-=it[3];MS.ow.push(v)}MS[it[4]]=it[2];svM();mmRender()}});
 mm.addEventListener('click',()=>tryFS());mm.addEventListener('input',e=>{if(e.target.id==='nk'){MS.nm=e.target.value.slice(0,14);svM();pres()}});
 function wsConnect(u){try{const w=new WebSocket(u);WS=w;
- w.onopen=()=>{wsS='';room={presence:d=>{if(w.readyState===1)w.send(JSON.stringify({t:'p',d}));return Promise.resolve()}};pres();if(scr==='online')mmRender()};
- w.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.t==='me')NET.id=j.id;else if(j.t==='peers'){PEERS=j.peers.map(p=>({peer:p.peer,presence:p.presence,isMe:p.peer===NET.id}));if(scr==='online'||scr==='lobby')mmRender()}else if(j.t==='go')netGo(j);else if(j.t==='m')netMsg(j);else if(j.t==='left')netLeft(j.f);else if(j.t==='end')netQuit('Oyun sahibi ayrıldı, maç bitti')}catch(_){}};
- w.onclose=()=>{if(WS!==w)return;room=null;PEERS=[];inSrv=0;myRd=0;wsS='Bağlantı yok, yeniden deneniyor...';wsT=setTimeout(()=>wsConnect(u),5000);if(NET.m)netQuit('Bağlantı koptu');if(scr==='lobby')scr='online';if(scr==='online')mmRender()};w.onerror=()=>{}}catch(_){wsS='Bağlanılamadı'}}
+ w.onopen=()=>{wsS='';room={presence:d=>{if(w.readyState===1)w.send(JSON.stringify({t:'p',d}));return Promise.resolve()}};pres();if(AST.u&&AST.k)netSend({t:'tok',u:AST.u,k:AST.k});if(scr==='online'||scr==='acct')mmRender()};
+ w.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.t==='me')NET.id=j.id;else if(j.t==='peers'){LOPT=j.o||{};PEERS=j.peers.map(p=>({peer:p.peer,presence:p.presence,isMe:p.peer===NET.id}));if(scr==='online'||scr==='lobby')mmRender()}else if(j.t==='acct')acctRes(j);else if(j.t==='go')netGo(j);else if(j.t==='m')netMsg(j);else if(j.t==='left')netLeft(j.f);else if(j.t==='end')netQuit('Oyun sahibi ayrıldı, maç bitti')}catch(_){}};
+ w.onclose=()=>{if(WS!==w)return;room=null;PEERS=[];LOPT={};inSrv=0;myRd=0;wsS='Bağlantı yok, yeniden deneniyor...';wsT=setTimeout(()=>wsConnect(u),5000);if(NET.m)netQuit('Bağlantı koptu');if(scr==='lobby')scr='online';if(scr==='online')mmRender()};w.onerror=()=>{}}catch(_){wsS='Bağlanılamadı'}}
 setInterval(()=>{if(WS&&WS.readyState===1)WS.send('{"t":"h"}')},8000);
 addEventListener('pagehide',()=>{try{WS&&WS.close()}catch(_){}});
 if(MS.su)wsConnect(MS.su);
