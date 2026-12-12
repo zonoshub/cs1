@@ -27,10 +27,11 @@ const hex = /^#[0-9a-f]{6}$/i, fails = new Map();
 const san = d => {
   d = d || {};
   const ow = (Array.isArray(d.ow) ? d.ow : []).filter(x => typeof x === 'string' && /^[a-z]\d{1,2}$/.test(x)).slice(0, 60);
-  for (const k of ['c0', 'o0']) if (!ow.includes(k)) ow.push(k);
+  for (const k of ['c0', 'o0', 'k0']) if (!ow.includes(k)) ow.push(k);
   return { cr: Math.max(0, Math.min(1e7, Math.floor(+d.cr || 0))), ow,
     cc: hex.test(d.cc) ? d.cc : '#ff4d4d', oc: hex.test(d.oc) ? d.oc : '#ffffff',
-    df: typeof d.df === 'string' ? d.df.slice(0, 12) : 'Normal' };
+    df: typeof d.df === 'string' ? d.df.slice(0, 12) : 'Normal',
+    kn: [0, 1, 2].includes(d.kn) ? d.kn : 0 };
 };
 async function acctMsg(p, j) {
   const reply = o => send(p.ws, Object.assign({ t: 'acct' }, o));
@@ -68,7 +69,8 @@ const clean = d => ({
   n: String((d && d.n) || '?').slice(0, 14),
   s: [0, 1, 2, 3, 4].includes(d && d.s) ? d.s : 0,
   tm: d && d.tm === 1 ? 1 : 0,
-  rd: d && d.rd ? 1 : 0
+  rd: d && d.rd ? 1 : 0,
+  kn: [0, 1, 2].includes(d && d.kn) ? d.kn : 0
 });
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const num = id => parseInt(id.slice(1), 10);
@@ -96,7 +98,7 @@ function tryStart(s) {
   L.sort((a, b) => num(a[0]) - num(b[0]));
   const host = L[0][0], m = { id: mid++, host, members: new Set(L.map(([id]) => id)) };
   matches.set(m.id, m);
-  const pl = L.map(([id, p]) => ({ id, n: p.d.n, tm: p.d.tm }));
+  const pl = L.map(([id, p]) => ({ id, n: p.d.n, tm: p.d.tm, kn: p.d.kn }));
   for (const [, p] of L) { p.m = m.id; p.d.s = 0; p.d.rd = 0; send(p.ws, { t: 'go', host, pl, h: s > 2 ? 1 : 0, b: opts[s] }); }
   dirty = true;
 }
