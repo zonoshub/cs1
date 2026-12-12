@@ -21,7 +21,7 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 #set{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:92vw;box-sizing:border-box;background:#000000e6;border:2px solid #ffffff55;border-radius:12px;padding:12px;display:none;z-index:9;color:#fff;font:600 14px system-ui;text-align:center}
 #set button{margin:4px;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid #ffffff66;background:#2b3a4a;color:#fff;font:600 14px system-ui}#set small{display:block;opacity:.7;font-weight:400;margin-top:6px}
 #mm{position:fixed;inset:0;display:none;z-index:7;align-items:center;justify-content:center;background:radial-gradient(#243040,#0d1117);overflow:auto}
-#mm .pn{width:min(92vw,460px);text-align:center;color:#fff;font:600 15px system-ui;padding:16px;box-sizing:border-box;margin:auto}#mm h1{margin:0;font-size:34px;letter-spacing:2px}#mm h2{margin:6px 0 10px}#mm .sub,#mm .cr,#mm small{display:block;opacity:.7;margin:4px 0 12px}
+#mm .pn{width:min(92vw,460px);text-align:center;color:#fff;font:600 15px system-ui;padding:64px 16px 16px;box-sizing:border-box;margin:auto}#mm h1{margin:0;font-size:34px;letter-spacing:2px}#mm h2{margin:6px 0 10px}#mm .sub,#mm .cr,#mm small{display:block;opacity:.7;margin:4px 0 12px}
 #mm button{display:block;width:100%;margin:8px 0;padding:14px;min-height:48px;border-radius:8px;border:1px solid #ffffff66;background:#2b3a4a;color:#fff;font:700 16px system-ui}#mm button.on{background:#3d6ea8;border-color:#fff}#mm button:disabled{opacity:.4}
 #mm .rw{display:flex;gap:6px}#mm .rw button{margin:3px 0;padding:10px 6px}#mm input{width:70%;padding:10px;border-radius:8px;border:1px solid #ffffff66;background:#00000066;color:#fff;font:600 16px system-ui;text-align:center}
 #mm .row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffffff12;border-radius:8px;padding:6px 10px;margin:6px 0}#mm .row button{width:auto;margin:0;padding:8px 14px;min-height:38px}
@@ -78,7 +78,7 @@ const WP=[{n:'Glock',rv:60,k:'p',d:18,h:2.5,cd:.17,mag:20,sp:.02,bi:.015,bm:.06,
 {n:'Skorpion',rv:100,k:'a',d:5,h:2.2,cd:.05,mag:25,sp:.06,bi:.03,bm:.35,rg:350,rl:1.6,l:16,c:'#2b2f33',ms:120,fd:500,fm:.45}];
 let pw=3,hsUntil=0,slots=[],bt=0,shopCat=0;const PR=[0,700,2700,3100,4750,1250,0,1200,500],PV=650,PH=350,AR_MAX=100,HL_MAX=60,KN=6,PIS=[0,1,8],PRI=[2,3,4,5,7];
 function mk(x,y,bot,t){const wp=bot?rnd()*4|0:pw;return{x,y,r:14,hp:60,hpm:60,a:t?-Math.PI/2:Math.PI/2,cd:0,wp,am:WP.map(w=>w.mag),rv:WP.map(w=>w.rv||0),insp:0,ammo:WP[wp].mag,mvr:0,rel:0,ar:0,hel:0,bot,t,turn:1,tt:0,react:0,off:0,ot:0,prog:0,dead:false,ox:(rnd()-.5)*180,oy:(rnd()-.5)*180,pl:0,gs:0,fl:0,sm:0,blind:0}}
-function newGame(t){pt=t;sc=[0,0];slots=[0,1].map(()=>Array.from({length:5},()=>({mon:800,own:[1,0,0,0,0,0,1,0,0],wp:0,ar:0,hel:0})));newRound()}
+function newGame(t){pt=t;sc=[0,0];slots=[0,1].map(()=>Array.from({length:5},()=>({mon:GM.mon,own:[1,0,0,0,0,0,1,0,0],wp:0,ar:0,hel:0})));newRound()}
 function botBuy(e){
  if(![2,3,4,5,7].some(i=>e.own[i])){
   if(e.mo<2700){e.wp=e.own[1]?1:e.own[8]?8:0;e.ammo=WP[e.wp].mag;return}
@@ -97,14 +97,14 @@ function itemInfo(it){if(typeof it==='number'){const w=WP[it];return{lab:w.n,pr:
 function buyItem(it){if(typeof it==='number')buy(it);else if(it==='v'||it==='h')buyA(it);else buyG(it)}
 function renderShop(){const el=document.getElementById('shop');if(st!=='buy'){el.style.display='none';return}el.style.display='block';const it=CATS[shopCat][1];
  el.innerHTML='<div><b>MARKET</b> &nbsp; $'+P.mo+'</div><div>'+CATS.map((c,i)=>'<button data-c="'+i+'"'+(i===shopCat?' class="on"':'')+'>'+c[0]+'</button>').join('')+'</div><div>'+it.map((x,i)=>{const f=itemInfo(x);return'<button data-n="'+x+'"'+(f.own||P.mo<f.pr?' disabled':'')+'><span class="hk">['+(i+1)+'] </span>'+f.lab+' $'+f.pr+(f.own?' ✓':'')+'<span class="st">'+f.st+'</span></button>'}).join('')+'</div><div><button data-n="r"><span class="hk">[Enter] </span>Hazırım</button></div><small class="hk">A / D: kategori · 1-4: satın al</small>'}
-function newRound(){ents=[];bl=[];gr=[];smk=[];fx=[];drops=[];corpses=[];sAl={s:-1,u:0};bomb={on:0};rt=100;ts=rnd()<.5?0:1;
+function newRound(){ents=[];bl=[];gr=[];smk=[];fx=[];drops=[];corpses=[];sAl={s:-1,u:0};bomb={on:0};rt=GM.rt;ts=rnd()<.5?0:1;
  for(let t=0;t<2;t++){const bx=(t?628:610)*S,by=(t?1140:85)*S;let k=0;
   for(let i=0;i<5;i++){const pl=t===pt&&i===0,e=mk(bx-120+i*60,by,!pl,t),sl=slots[t][i];e.sl=sl;e.own=sl.own.slice();e.mo=sl.mon;e.wp=sl.wp;e.ar=sl.ar||0;e.hel=sl.hel||0;e.fl=sl.fl||0;e.sm=sl.sm||0;e.ammo=WP[e.wp].mag;
    if(pl)P=e;else{e.pl=t&&!k?1:0;e.gs=k%2;e.anc=k<2;k++}ents.push(e)}}
- ents.forEach(e=>{if(e.bot)botBuy(e)});st='buy';bt=10;renderShop()}
+ ents.forEach(e=>{if(e.bot)botBuy(e)});st='buy';bt=GM.bt;renderShop()}
 function res(w,m){if(st!=='play')return;sc[w]++;MS.cr+=P.t===w?30:10;svM();st='next';tmr=3.5;
  ents.forEach(e=>{const sl=e.sl;sl.mon=Math.min(16000,e.mo+(e.t===w?3250:1400));if(e.dead){sl.own=[1,0,0,0,0,0,1,0,0];sl.wp=0;sl.ar=0;sl.hel=0;sl.fl=0;sl.sm=0}else{sl.own=e.own.slice();sl.wp=e.wp;sl.ar=e.ar;sl.hel=e.hel;sl.fl=e.fl;sl.sm=e.sm}});
- msg=m+' — '+(w?'T':'CT')+' kazandı'+(sc[w]>=13?'  MAÇ BİTTİ':'')+' · +$'+(P.t===w?3250:1400)}
+ msg=m+' — '+(w?'T':'CT')+' kazandı'+(sc[w]>=GM.win?'  MAÇ BİTTİ':'')+' · +$'+(P.t===w?3250:1400)}
 function hit(x,y){return walls.some(w=>x>w[0]&&x<w[0]+w[2]&&y>w[1]&&y<w[1]+w[3])}
 function absorb(e,dm,hd){const k=hd?'hel':'ar';if(e[k]>0){const a=Math.min(e[k],dm*.5);e[k]-=a;dm-=a}return dm}
 function los(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y);for(let t=0;t<d;t+=12){{const px=a.x+(b.x-a.x)*t/d,py=a.y+(b.y-a.y)*t/d;if(hit(px,py)||inSmk(px,py))return false}}return true}
@@ -220,7 +220,7 @@ function relSnd(e,end){if(!AC||!snd)return;const sp=spat(e.x,e.y,.5,.01);if(!sp|
 function stabHit(o){if(!AC||!snd)return;const sp=spat(o.x,o.y,1,.03);if(!sp)return;const d=outN(sp.pan,sp.lp);noiseB(.08,.5*sp.g,'lowpass',900,300,.7,d);toneB(140,60,.09,.45*sp.g,'triangle',d)}
 function update(dt){
  if(setOpen)return;
- if(st==='next'){tmr-=dt;if(tmr<=0){if(sc[0]>=13||sc[1]>=13){st='menu';P=null;mmShow()}else newRound()}return}
+ if(st==='next'){tmr-=dt;if(tmr<=0){if(sc[0]>=GM.win||sc[1]>=GM.win){st='menu';P=null;mmShow()}else newRound()}return}
  if(st==='buy'){bt-=dt;if(bt<=0){st='play';renderShop()}return}
  if(st!=='play')return;
  if(!P.dead){
@@ -363,7 +363,7 @@ SE.addEventListener('pointerdown',e=>{e.stopPropagation();const a=e.target.datas
 for(const[id,f]of[['b1',()=>slotKey('1')],['b2',()=>slotKey('2')],['b3',()=>slotKey('3')],['bf',()=>throwG(P,'f')],['bs',()=>throwG(P,'s')],['by',()=>insp(P)]])document.getElementById(id).addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(P&&!P.dead&&st==='play')f()});
 setInterval(()=>{if(document.pointerLockElement&&(st!=='play'||setOpen))document.exitPointerLock()},200);
 const DF={Kolay:{react:.55,turn:2.8,sp:.16,cdm:2.4,dmg:.5},Normal:{react:.3,turn:4.5,sp:.08,cdm:1.7,dmg:.75},Zor:{react:.2,turn:6,sp:.05,cdm:1.35,dmg:.9},Uzman:{react:.12,turn:8,sp:.03,cdm:1.1,dmg:1}};
-let D=DF.Normal,MS={nm:'Oyuncu'+(100+rnd()*900|0),cr:0,ow:['c0','o0'],cc:'#ff4d4d',oc:'#ffffff',df:'Normal',su:''};
+const MODES={r:{win:13,rt:100,bt:10,mon:800},h:{win:7,rt:75,bt:6,mon:2400}};let GM=MODES.r,D=DF.Normal,MS={nm:'Oyuncu'+(100+rnd()*900|0),cr:0,ow:['c0','o0'],cc:'#ff4d4d',oc:'#ffffff',df:'Normal',su:''};
 try{Object.assign(MS,JSON.parse(localStorage.getItem('kcm')||'{}'))}catch(_){}
 const svM=()=>{try{localStorage.setItem('kcm',JSON.stringify(MS))}catch(_){}},esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MK=[['c0','Nişangah: Kırmızı','#ff4d4d',0,'cc'],['c1','Nişangah: Yeşil','#4dff7a',150,'cc'],['c2','Nişangah: Camgöbeği','#4de8ff',150,'cc'],['c3','Nişangah: Sarı','#ffe14d',250,'cc'],['o0','Halka: Beyaz','#ffffff',0,'oc'],['o1','Halka: Altın','#ffd54a',300,'oc'],['o2','Halka: Mor','#c07bff',300,'oc']];
@@ -373,15 +373,15 @@ const mm=document.getElementById('mm'),pres=()=>{if(room)room.presence({n:String
 function mmShow(){scr='main';inSrv=0;myRd=0;pres();mmRender();mm.style.display='flex'}
 function mmRender(){const h=[],B=(a,l,c)=>'<button data-a="'+a+'"'+(c?' class="on"':'')+'>'+l+'</button>',back=B('go:main','← Geri');
  if(scr==='main')h.push('<h1>KUŞBAKIŞI CS</h1><span class="sub">Dust 2 · 5v5</span><input id="nk" maxlength="14" value="'+esc(MS.nm)+'"><span class="cr">Kredi: '+MS.cr+'</span>',B('go:bot','BOT MAÇI'),B('go:online','OYUN ARA (ONLİNE)'),B('go:market','MARKET'),B('set','AYARLAR'));
- else if(scr==='bot')h.push('<h2>BOT MAÇI</h2><span class="sub">Zorluk</span><div class="rw">'+Object.keys(DF).map(k=>B('df:'+k,k,bs.d===k)).join('')+'</div><span class="sub">Taraf</span><div class="rw">'+B('sd:0','CT (siteleri koru)',bs.s===0)+B('sd:1','T (bombayı kur)',bs.s===1)+'</div>',B('start','MAÇA BAŞLA'),back);
+ else if(scr==='bot')h.push('<h2>BOT MAÇI</h2><span class="sub">Zorluk</span><div class="rw">'+Object.keys(DF).map(k=>B('df:'+k,k,bs.d===k)).join('')+'</div><span class="sub">Mod</span><div class="rw">'+B('gm:r','Rekabetçi (13 tur)',(bs.m||'r')==='r')+B('gm:h','Hızlı (7 tur)',bs.m==='h')+'</div><span class="sub">Taraf</span><div class="rw">'+B('sd:0','CT (siteleri koru)',bs.s===0)+B('sd:1','T (bombayı kur)',bs.s===1)+'</div>',B('start','MAÇA BAŞLA'),back);
  else if(scr==='market')h.push('<h2>MARKET</h2><span class="cr">Kredi: '+MK.length+' ürün · '+MS.cr+' kredi · maç kazandıkça kredi kazanırsın</span>',...MK.map(x=>{const o=MS.ow.includes(x[0]),on=MS[x[4]]===x[2];return'<div class="row"><span style="color:'+x[2]+'">● '+x[1]+'</span>'+B('mk:'+x[0],on?'Kullanılıyor':o?'Kullan':x[3]+' kredi',on)+'</div>'}),back);
  else if(scr==='online')h.push('<h2>OYUN ARA</h2>',...SRV.map((n,i)=>'<div class="row"><span>'+n+'</span><span>'+lob(i+1).length+'/10</span>'+(room?B('join:'+(i+1),'KATIL'):'')+'</div>'),room?'<small>Bağlısın. Sunucudaki herkes burada görünür.</small>':'<small>Herkese açık lobi için lobi sunucusunun adresini gir (wss://...).</small><input id="su" placeholder="wss://sunucu-adresin" value="'+esc(MS.su)+'">'+B('wsc','Sunucuya bağlan')+'<small>'+esc(wsS)+'</small>',back);
  else{const L=lob(inSrv).slice().sort((a,b)=>a.peer<b.peer?-1:1),col=t=>{const m=L.filter(p=>p.presence.tm===t);return'<div class="col"><b>'+(t?'T':'CT')+' ('+m.length+'/5)</b>'+m.map(p=>'<div class="pl">'+(p===L[0]?'👑 ':'')+esc(p.presence.n||'?')+(p.isMe?' (sen)':'')+(p.presence.rd?' ✓':'')+'</div>').join('')+'</div>'};
   h.push('<h2>'+SRV[inSrv-1]+'</h2><div class="cols">'+col(0)+col(1)+'</div>',B('team','Takım değiştir'),B('rdy',myRd?'Hazır değilim':'Hazırım',myRd),B('lstart','Botlarla başlat ('+bs.d+')'),B('leave','Lobiden ayrıl'),'<small>Canlı maç eşitlemesi henüz yok: şimdilik lobi, takım ve hazır durumu çalışır; başlat, takımını botlarla doldurur.</small>')}
  mm.innerHTML='<div class="pn">'+h.join('')+'</div>'}
 mm.addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;e.preventDefault();const[a,v]=b.dataset.a.split(':');
- if(a==='go'){scr=v;mmRender()}else if(a==='set')togSet();else if(a==='df'){bs.d=v;MS.df=v;svM();mmRender()}else if(a==='sd'){bs.s=+v;mmRender()}
- else if(a==='start'||a==='lstart'){tryFS();D=DF[bs.d];mm.style.display='none';newGame(a==='lstart'?myTm:bs.s)}
+ if(a==='go'){scr=v;mmRender()}else if(a==='set')togSet();else if(a==='df'){bs.d=v;MS.df=v;svM();mmRender()}else if(a==='gm'){bs.m=v;mmRender()}else if(a==='sd'){bs.s=+v;mmRender()}
+ else if(a==='start'||a==='lstart'){tryFS();GM=a==='lstart'?(inSrv>2?MODES.h:MODES.r):MODES[bs.m||'r'];D=DF[bs.d];mm.style.display='none';newGame(a==='lstart'?myTm:bs.s)}
  else if(a==='join'){const n=+v,c=lob(n);inSrv=n;myTm=c.filter(p=>p.presence.tm===1).length<c.filter(p=>p.presence.tm===0).length?1:0;myRd=0;pres();scr='lobby';mmRender()}
  else if(a==='leave'){inSrv=0;myRd=0;pres();scr='online';mmRender()}else if(a==='team'){myTm^=1;pres();mmRender()}else if(a==='rdy'){myRd^=1;pres();mmRender()}
  else if(a==='wsc'){const u=(document.getElementById('su')||{}).value||'';if(/^wss?:\/\/[^\s]+$/.test(u.trim())){MS.su=u.trim();svM();clearTimeout(wsT);wsS='Bağlanıyor...';wsConnect(MS.su)}else wsS='Adres wss:// ile başlamalı';mmRender()}
